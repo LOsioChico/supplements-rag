@@ -4,7 +4,7 @@
 
 Ask "does creatine help build muscle?" → get a cited answer built only from real PubMed abstracts, a designed abstention when the evidence isn't there, or a decline when it's personal medical advice. Grounded Q&A over a bounded dietary-supplement corpus — built to be inspectable, not just impressive.
 
-**Live demo:** [luisosio.dev](https://luisosio.dev) — the supplements box runs this exact pipeline (`GET /sr/v1/ask?q=`); every run's trace is readable back at `/sr/v1/run/{rid}`.
+[Search over 17,000 PubMed abstracts](https://luisosio.dev/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=supplements-rag#supplements-rag) or [check a sample answer against its source](https://luisosio.dev/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=supplements-rag#evaluation). The live search calls `GET /sr/v1/ask?q=`. You can inspect a run at `/sr/v1/run/{rid}`.
 
 ## What a question looks like
 
