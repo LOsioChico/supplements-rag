@@ -132,6 +132,7 @@ Ingest is resumable via `data/ledger.json` (checkpoints per window + PMID — re
 - **Built + verified live:** the same SSE contract in two deploys — local `python -m supplements_rag.serve` (:8778, `GET /v1/ask?q=` + `scripts/dense-server.mjs` sidecar) and the Worker (`worker/src/worker.py`, FastAPI/`workers.asgi`, `GET /sr/v1/ask?q=` on `luisosio.dev`: D1 chunks+BM25, Vectorize, `httpx2` judge/writer, per-ask `runs` table — the `run` event's public id readable at `/sr/v1/run/{rid}`; ADR-019)
 - **Built + measured:** the extractive lane (`extract.py`, `EXTRACTIVE=1`) — verbatim quotes instead of generated claims (chunk scores → sentence scores → quotes ≥0.6, same checks after) plus an entity check for rare/absent substances (ADR-016). Same 30-row golden slice: 19/30 vs the writer's 9/30, median 3.5s vs 8.6s (ADR-014)
 - **Not built yet:** freshness cron (incremental re-ingest on a schedule — the ledger mechanism exists, the trigger doesn't)
+- **Tested locally** — [optional visitor checks](docs/decisions.md#adr-021-keep-visitor-checks-separate-from-the-answer) can time out without changing the streamed answer.
 - **Known gaps, stated plainly:** [KNOWN_GAPS.md](KNOWN_GAPS.md) — what's unverified, deferred, or an assumption
 
 ## What this does NOT do

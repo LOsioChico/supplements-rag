@@ -517,3 +517,30 @@ ADR-019 bullet) — that depth is what makes it slow on a cold isolate
 `down`. Rather than shallowing health (it's the visitor warm-up by
 design), `/v1/ping` answers `{"ok": true}` with no meta load and no model
 call — badges probe the cheap route, the deep one keeps its job.
+
+## ADR-021: Keep visitor checks separate from the answer
+
+The Worker records [Turnstile's result](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/)
+for traffic analysis. It does not use that result to grant access or judge an answer.
+The old check counted the string `"false"` as a success. The Worker now requires
+a successful HTTP response and a boolean `success` field.
+
+| Provider result | Recorded value |
+| --- | --- |
+| `true` or `false` | `ok` or `fail`, respectively |
+| No secret or token | `none` without a provider call |
+| Network error, unsuccessful HTTP status or malformed reply | `err` |
+| Still pending one second after the stream ends | No verification event |
+
+If Cloudflare metadata cannot be read, the Worker uses the available request
+headers. Warnings omit provider exception text because it can contain request
+data. The Worker queues the final write even when a check is cancelled.
+Queuing does not guarantee storage after a disconnect.
+
+**Local evidence.** Wrangler ran Python 3.13.2 with Pyodide 0.28.2. With
+simulated provider replies, answers and storage, all six requests streamed
+`prepare_begin → run → prepare → status`. The timeout case took 1.02 seconds.
+Closing the stream after the first event queued one final write in all four
+cases tested (success, timeout, cancellation and unexpected error). The last
+two still propagated to the caller. [Offline tests](../tests/test_worker.py)
+cover response validation, logging and metadata handling.

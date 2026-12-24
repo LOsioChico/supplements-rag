@@ -27,7 +27,7 @@ import time
 import uuid
 from functools import partial
 
-from pyodide.ffi import create_proxy, run_sync, to_js
+from pyodide.ffi import ConversionError, JsException, create_proxy, run_sync, to_js
 from workers import asgi, wait_until
 
 log = logging.getLogger("supplements-rag")
@@ -347,21 +347,29 @@ def _visitor(request) -> dict:
 
 async def _siteverify(env, token: str, ip: str):
     """Turnstile check — 'ok'/'fail'/'none'/'err'. None secret → skipped."""
-    secret = _env(env, "TURNSTILE_SECRET")
-    if not secret or not token:
+    from workers import fetch as wfetch
+
+    if not token:
         return "none"
     try:
-        from workers import fetch as wfetch
-
+        secret = _env(env, "TURNSTILE_SECRET")
+        if not secret:
+            return "none"
         res = await wfetch(
             "https://challenges.cloudflare.com/turnstile/v0/siteverify",
             method="POST",
             headers={"content-type": "application/json"},
             body=json.dumps({"secret": secret, "response": token, "remoteip": ip}),
         )
-        return "ok" if (await res.json()).get("success") else "fail"
-    except Exception:
+        result = await res.json() if res.ok else None
+    except (OSError, json.JSONDecodeError, ConversionError, JsException):
+        # A provider error can include the request body. Never log its text.
+        log.warning("Turnstile verification unavailable")
         return "err"
+    if not isinstance(result, dict) or not isinstance(result.get("success"), bool):
+        log.warning("Invalid Turnstile response")
+        return "err"
+    return "ok" if result["success"] else "fail"
 
 
 async def _insert_run_stub(
@@ -574,12 +582,13 @@ def _build_app():
             finally:
                 try:
                     ok = await asyncio.wait_for(vtask, 1.0)
+                except TimeoutError:
+                    log.warning("Turnstile verification timed out")
+                else:
                     collected.append({"event": "verified", "ok": ok})
-                except Exception:
-                    pass
-                # the row lands for completed, crashed, and abandoned asks
-                # alike — finally runs on generator close (client disconnect)
-                schedule(_store_run(env, rid, q, collected, source))
+                finally:
+                    # Queue the final write even if verification was cancelled.
+                    schedule(_store_run(env, rid, q, collected, source))
 
         return StreamingResponse(
             events(),
@@ -606,12 +615,15 @@ class Default(asgi.entrypoint(_lazy_app)):
         # stash request.cf for _visitor — the ASGI adapter builds scope
         # without it; keyed by cf-ray so interleaved asks can't cross-read
         try:
-            ray = request.headers.get("cf-ray") or ""
-            cf = request.cf.to_py() if request.cf else {}
-            if ray and cf:
+            ray = request.headers.get("cf-ray")
+            cf = getattr(request, "cf", None) if ray else None
+            if hasattr(cf, "to_py"):
+                cf = cf.to_py()
+        except (ConversionError, JsException):
+            log.warning("Cloudflare request metadata unavailable")
+        else:
+            if isinstance(cf, dict) and cf:
                 if len(_CF) > 256:
                     _CF.clear()
                 _CF[ray] = cf
-        except Exception:
-            pass
         return await super().fetch(request)

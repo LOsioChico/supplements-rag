@@ -102,7 +102,8 @@ diagram, it should work; if something here gets fixed, delete the line.
   `GET /sr/v1/run/{rid}` returns the stored events (same route on local
   `serve.py` over `runs.jsonl`). Verified live,
   not load-tested; serial extract/verify makes prod runs slower than
-  local's thread pool.
+  local's thread pool. The [Turnstile check](docs/decisions.md#adr-021-keep-visitor-checks-separate-from-the-answer)
+  can be missing or inconclusive. A missing result does not identify a bot.
 - Gate (injection noul + intent choice, `d3-flash`): the advice/evidence
   boundary is person-hood — impersonal safety/interaction asks are
   evidence, first-person framing ("should I take X", "with my meds")
