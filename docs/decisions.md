@@ -330,12 +330,21 @@ each is re-derivable from this repo alone.
 - **Measured (golden, v5→v7):** dangerous abstain-answers 2→0 (myrcia→
   myricetin, scopolia→griffonia); refuted-row leaks 2→0 (limonene→
   spirulina, tin→OraCMU — plus unflagged wrong-entity catches:
-  safflower→nigella, capsicum→avocado-soy, and the adversarial one —
-  arnica→`ART`, which expands to *Artemisia annua* (Arthrem), an
-  art-prefix look-alike the check still rejects at ~0.03). The apparent
+  safflower→nigella, capsicum→avocado-soy, and arnica→`ART`, which
+  means *Artemisia annua* extract in the [trial](https://pubmed.ncbi.nlm.nih.gov/26631103/).
+  The check rejected that match at ~0.03). The apparent
   verified-answer losses were the same class — the eval's own
   `semantic_verified` labels verify the condition, not the substance
   (same unanchored-prompt hole; recorded in KNOWN_GAPS).
+- **Offline check (2026-12-23).** `PYTHONPATH=src python3 tests/test_source_check.py`
+  ran with Python 3.12 and two fictional studies. Both sentences qualify
+  for extraction. With other scores fixed at 0.9, the extractor kept A
+  and B without the check, A alone when B scored 0.1, both when B scored
+  0.9, and neither when only the correctly rejected B was available.
+  On two local PubMed records (26631103 and 27806033), the same arnica
+  question and simulated scores produced 19 quotes with the check off,
+  zero with both mismatches flagged and 19 with both missed. These runs
+  isolate extraction behavior. They cannot estimate live model accuracy.
 - **ENTITY_MIN = 0.6, now distribution-backed:** set from the
   demonstrated spot-check gap (same-entity ≥0.65, wrong-entity ≤0.55),
   then confirmed on the v8 3-run golden pass — 1,375 real entity calls:

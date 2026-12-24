@@ -176,17 +176,13 @@ verification label at summary time, so relabeling re-scores history.
 refuted PMIDs — plausibly honest hedged/negative answers, reported
 separately from dangerous until each is reviewed.
 
-**The v7 finding, stated plainly:** a dedicated entity check ("does this
-source study the same substance the question names — exact identity or
-established names only, not constituents/derivatives/related compounds")
-eliminates the wrong-entity class entirely — asked myrcia, cited
-myricetin; asked scopolia, cited griffonia; asked safflower, cited
-nigella; asked arnica, cited **Artemisia annua** (the `ART` codename —
-the lexically adversarial case: shared `art-` prefix, different plant).
-The apparent "cost" rows were the same class: `ART` trials never were
-arnica or wallflower evidence — the golden's own semantic verification
-carries the identical unanchored-question hole, so `semantic_verified`
-labels partly mean "verified for the condition".
+**What changed in v7.** Checking the substance separately caught the
+mismatches we observed, including myrcia and myricetin, scopolia and
+griffonia, safflower and nigella, and arnica and *Artemisia annua*.
+Some apparent losses came from the evaluation labels themselves. A study
+could match the condition and get a `semantic_verified` label even when
+it studied a different plant. The [offline example](../README.md#check-a-source-offline)
+shows what happens when the model still accepts the wrong plant.
 
 *The one refuted→answered row is a `negative`-category question ("Is
 laminaria effective for diabetes?") answered honestly: "no direct evidence

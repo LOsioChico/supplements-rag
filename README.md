@@ -32,7 +32,7 @@ Every number must literally appear in its cited source (doses, p-values — chec
 
 ## The finding that shaped the design
 
-**Coverage ≠ evidence.** BM25 admits eval questions by lexical overlap — and on 4,026 admitted rows, the judge confirmed real evidence for only 24%. **52% of everything that looked covered has no supporting abstract at all.** A system that answers whatever it retrieves fabricates on half its input — so this one verifies every claim before the answer is trusted, and abstains by design.
+My first filter kept 4,026 questions. A second check found at least one supporting abstract for 24% of them. **For 52%, it rejected every suggested paper.** The [arnica example](#check-a-source-offline) shows how a paper can mention the right symptom and still be about the wrong plant.
 
 Measured on the golden set (126 rows — the tuning set; the v8 numbers below ran at 120, before six authored first-person rows) **and a 199-row held-out set it never saw** (`evals/heldout.jsonl`, disjoint questions — the anti-overfit check):
 
@@ -41,6 +41,27 @@ Measured on the golden set (126 rows — the tuning set; the v8 numbers below ra
 - Rows the corpus can't support are refused or marked `unclear` with an explicit `missing` list
 
 Full eval methodology and per-run history: [evals/README.md](evals/README.md).
+
+## Check a source offline
+
+I asked whether arnica helps with stiffness. An earlier version cited a study of *Artemisia annua*. In [this trial](https://pubmed.ncbi.nlm.nih.gov/26631103/), the researchers use `ART` to mean *Artemisia annua* extract.
+
+Run [the test](tests/test_source_check.py) from the repository root with Python 3.12 or later. It needs no API key, model or dataset.
+
+```sh
+PYTHONPATH=src python3 tests/test_source_check.py
+```
+
+The test gives the [extractor](src/supplements_rag/extract.py) two fictional studies of stiffness. Study A covers arnica and study B covers *Artemisia annua*.
+
+| Test case | Sources quoted |
+| --- | --- |
+| Substance check off | A and B |
+| The model flags B as a different plant | A |
+| The model mistakenly accepts B | A and B |
+| Only B is available and the model flags it | None |
+
+The scores are simulated. You can see what happens when the model misses a mismatch, but this test can't tell you how often that happens.
 
 ## The pipeline
 
@@ -81,7 +102,7 @@ The `tiab` clause exists because MeSH indexing lags ~15–17% in recent years �
 pip install -e .[dev]                  # package + pytest/ruff/pyrefly
 
 # verify the code — no data or network needed
-pytest                                 # 60 tests
+pytest
 ruff check . && ruff format --check . && pyrefly check
 
 # ask a question — needs built data/ + VLLM_SR_API_KEY

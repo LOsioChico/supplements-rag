@@ -31,6 +31,9 @@ diagram, it should work; if something here gets fixed, delete the line.
   corpus mentions the pair but the label says insufficient evidence. Review
   queue, not silently admitted.
 
+- **A model can still accept the wrong plant.** The [offline test](tests/test_source_check.py)
+  shows how a high score for the wrong substance lets a quote through.
+  The scores are simulated, so the frequency of this error remains unknown.
 - **Entity check covers the extractive lane only** — `entity_score` runs
   in `_extractive_answer`/`_extractive_events`; the writer lane
   (`EXTRACTIVE=0`) can still ship a right-format claim about a

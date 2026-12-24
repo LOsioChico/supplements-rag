@@ -108,7 +108,7 @@ def sentence_score(
 
 def entity_score(
     question: str, chunk: dict, *, ask_fn=judge.ask, key=None
-) -> tuple[float, float, float]:
+) -> tuple[float, float, float, float, float]:
     """(ev, cond, has_cond, rel, has_rel) noul scores on one call: does
     this SOURCE study the same substance, the same condition, and the
     same relationship the question names — with has_* gating each axis
